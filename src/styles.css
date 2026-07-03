@@ -1,0 +1,930 @@
+/* =========================================================
+   동굴 소코반 — 테마 & 레이아웃
+   팔레트: 깊은 동굴 어둠 + 횃불 호박색 + 크리스탈 청록
+   ========================================================= */
+:root {
+  --bg-0: #0a0810;
+  --bg-1: #120e1c;
+  --bg-2: #1b1628;
+  --rock-hi: #2c2540;
+  --rock-lo: #171221;
+  --floor-hi: #1c1730;
+  --floor-lo: #120d1d;
+  --amber: #f5b94d;
+  --amber-deep: #c8862b;
+  --crystal: #58e0d2;
+  --crystal-deep: #2a9d92;
+  --crate-hi: #b97a3e;
+  --crate-lo: #6e4423;
+  --text: #ece6f5;
+  --text-dim: #9a90b0;
+  --line: rgba(255, 255, 255, 0.06);
+  --radius: 16px;
+  --tap: rgba(255, 255, 255, 0.04);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+    "Segoe UI", Roboto, "Helvetica Neue", system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg-0);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ---------- 앱 셸 ---------- */
+.app {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: radial-gradient(
+      120% 90% at 50% -10%,
+      #241b39 0%,
+      var(--bg-1) 45%,
+      var(--bg-0) 100%
+    );
+}
+
+/* 동굴 비네팅(가장자리 어둠) */
+.cave-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    100% 80% at 50% 35%,
+    transparent 50%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+  z-index: 5;
+}
+
+.screen {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+
+/* ======================================================
+   시작 화면
+   ====================================================== */
+.start-screen {
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+}
+
+.start-content {
+  position: relative;
+  z-index: 3;
+  animation: rise 0.6s ease both;
+}
+
+.eyebrow {
+  letter-spacing: 0.4em;
+  font-size: 12px;
+  color: var(--amber);
+  margin: 0 0 10px;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.game-title {
+  font-size: clamp(40px, 13vw, 68px);
+  margin: 0;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 30px rgba(245, 185, 77, 0.25);
+}
+
+.game-title .accent {
+  color: var(--amber);
+  text-shadow: 0 0 26px rgba(245, 185, 77, 0.55);
+}
+
+.subtitle {
+  color: var(--text-dim);
+  margin: 14px 0 36px;
+  font-size: 15px;
+}
+
+.start-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(300px, 80vw);
+  margin: 0 auto;
+}
+
+.progress-line {
+  margin-top: 26px;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+
+.footnote {
+  position: absolute;
+  bottom: 22px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(154, 144, 176, 0.6);
+  z-index: 3;
+}
+
+/* 벽에 걸린 횃불 */
+.torch {
+  position: absolute;
+  top: 16%;
+  width: 90px;
+  height: 220px;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    60% 40% at 50% 30%,
+    rgba(245, 185, 77, 0.5),
+    rgba(245, 185, 77, 0) 70%
+  );
+  filter: blur(6px);
+  animation: flicker 2.4s ease-in-out infinite;
+}
+.torch-left {
+  left: -10px;
+}
+.torch-right {
+  right: -10px;
+  animation-delay: 0.8s;
+}
+
+/* ======================================================
+   상단 바
+   ====================================================== */
+.topbar {
+  width: 100%;
+  max-width: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 14px 6px;
+  gap: 8px;
+}
+
+.topbar-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+
+.topbar-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.topbar-spacer {
+  width: 44px;
+}
+
+/* 점수판(HUD) — 각인된 계기판: 바위에 새긴 [이동 | 사과] 베벨 플레이트 */
+.stat-gauge {
+  display: inline-grid;
+  grid-auto-flow: column;
+  align-items: stretch;
+  margin-top: 6px;
+  border-radius: 13px;
+  padding: 5px 3px;
+  background: linear-gradient(160deg, var(--rock-hi), var(--rock-lo));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+.gauge-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+}
+/* 두 칸을 가르는 크리스탈 헤어라인 */
+.gauge-cell + .gauge-cell {
+  border-left: 1px solid rgba(88, 224, 210, 0.28);
+}
+.gauge-glyph {
+  font-size: 12px;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(245, 185, 77, 0.4));
+}
+.gauge-cap {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+}
+/* 이동 수 — 횃불 앰버 */
+.move-val {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--amber);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 12px rgba(245, 185, 77, 0.45);
+}
+/* 주운 사과 젬 — 잎·꼭지 달린 광택 사과 */
+.apple-pip {
+  position: relative;
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  border-radius: 50% 50% 50% 50% / 56% 56% 44% 44%;
+  background: radial-gradient(circle at 34% 30%, #ff8a7a 0%, #e23b3b 48%, #a51d2d 100%);
+  box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45), 0 0 6px rgba(226, 59, 59, 0.5);
+}
+.apple-pip::before {
+  content: "";
+  position: absolute;
+  top: -22%;
+  left: 50%;
+  width: 42%;
+  height: 32%;
+  background: linear-gradient(150deg, #6fcf5f, #2f9e44);
+  border-radius: 0 70% 0 70%;
+  transform: rotate(-20deg);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+.apple-pip::after {
+  content: "";
+  position: absolute;
+  top: -26%;
+  left: 45%;
+  width: 9%;
+  height: 28%;
+  background: #6e4423;
+  border-radius: 2px;
+  transform: rotate(10deg);
+}
+/* 사과 카운트 — 붉은 젬빛, 주울 때 팝 (key 변경으로 재생) */
+.apple-num {
+  display: inline-block;
+  min-width: 11px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ff8a7a;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  text-shadow: 0 0 12px rgba(226, 59, 59, 0.5);
+  animation: applePopNum 0.34s cubic-bezier(0.34, 1.5, 0.6, 1);
+}
+
+.btn-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  transition: background 0.15s, transform 0.1s;
+}
+.btn-icon:active {
+  transform: scale(0.92);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hint {
+  color: var(--text-dim);
+  font-size: 13.5px;
+  margin: 4px 16px 12px;
+  text-align: center;
+  max-width: 520px;
+}
+
+/* ======================================================
+   버튼
+   ====================================================== */
+.btn {
+  border: none;
+  border-radius: 14px;
+  padding: 15px 22px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  transition: transform 0.1s ease, filter 0.15s ease, background 0.15s;
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn-primary {
+  background: linear-gradient(180deg, var(--amber) 0%, var(--amber-deep) 100%);
+  color: #2a1c06;
+  box-shadow: 0 8px 22px rgba(245, 185, 77, 0.3);
+}
+.btn-primary:active {
+  filter: brightness(1.05);
+}
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
+}
+.btn-text {
+  background: transparent;
+  color: var(--text-dim);
+  font-weight: 600;
+}
+.btn-sm {
+  padding: 11px 14px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+.btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ======================================================
+   단계 선택
+   ====================================================== */
+.select-screen {
+  padding-bottom: 24px;
+}
+.topbar-title {
+  white-space: nowrap;
+}
+
+.level-grid {
+  width: 100%;
+  max-width: 540px;
+  margin-top: 8px;
+  padding: 8px 16px 24px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  overflow-y: auto;
+}
+@media (min-width: 480px) {
+  .level-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.level-tile {
+  position: relative;
+  aspect-ratio: 1 / 0.82;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--bg-2), var(--bg-1));
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 14px;
+  text-align: left;
+  transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+  overflow: hidden;
+}
+.level-tile:not(.locked):active {
+  transform: scale(0.96);
+}
+.level-tile.done {
+  border-color: rgba(88, 224, 210, 0.4);
+  box-shadow: inset 0 0 30px rgba(88, 224, 210, 0.08);
+}
+.level-tile.locked {
+  opacity: 0.55;
+  background: rgba(255, 255, 255, 0.02);
+  display: grid;
+  place-items: center;
+}
+.level-num {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--amber);
+}
+.level-name {
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.level-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  color: var(--crystal);
+  font-size: 18px;
+}
+.lock-icon {
+  font-size: 26px;
+  filter: grayscale(0.3);
+}
+
+/* ======================================================
+   게임 보드
+   ====================================================== */
+.game-screen {
+  justify-content: flex-start;
+}
+
+.board-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 12px;
+  touch-action: none;
+}
+
+.board {
+  position: relative;
+  border-radius: 12px;
+  padding: 0;
+  filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.5));
+  transition: filter 0.3s;
+}
+.board-solved {
+  filter: drop-shadow(0 0 26px rgba(88, 224, 210, 0.5));
+}
+
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--tile));
+  grid-template-rows: repeat(var(--rows), var(--tile));
+}
+
+.cell {
+  width: var(--tile);
+  height: var(--tile);
+  position: relative;
+}
+
+/* 동굴 바닥 */
+.cell-floor {
+  background: linear-gradient(160deg, var(--floor-hi), var(--floor-lo));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25),
+    inset 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* 동굴 벽 — 울퉁불퉁한 바위 */
+.cell-wall {
+  background: linear-gradient(155deg, var(--rock-hi), var(--rock-lo));
+  border-radius: 7px;
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.08),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.cell-wall::after {
+  content: "";
+  position: absolute;
+  inset: 18% 22% 42% 20%;
+  border-radius: 40%;
+  background: rgba(255, 255, 255, 0.04);
+  filter: blur(2px);
+}
+
+/* 동굴 바깥(렌더링하지 않는 영역) */
+.cell-outside {
+  background: transparent;
+}
+
+/* 목표 지점 — 바닥에 빛나는 크리스탈 룬 */
+.cell-goal .goal-glow {
+  position: absolute;
+  inset: 50%;
+  width: 46%;
+  height: 46%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(88, 224, 210, 0.85) 0%,
+    rgba(88, 224, 210, 0.25) 45%,
+    rgba(88, 224, 210, 0) 70%
+  );
+  box-shadow: 0 0 12px rgba(88, 224, 210, 0.6);
+  animation: goalPulse 1.8s ease-in-out infinite;
+}
+
+/* ---------- 움직이는 개체 (부드러운 슬라이드) ---------- */
+.entity {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tile);
+  height: var(--tile);
+  /* 핵심: 칸 이동을 부드럽게 보간 */
+  transition: transform 0.14s cubic-bezier(0.34, 1.2, 0.64, 1);
+  will-change: transform;
+  display: grid;
+  place-items: center;
+}
+
+/* 이동 반동 래퍼 — 슬라이드(바깥 .entity)와 분리해 충격/발걸음만 담당 */
+.box-hit,
+.player-hop {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+/* 상자가 밀릴 때: 짧게 눌렸다 펴지는 타격감 */
+.box-hit {
+  animation: boxPush 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+/* 플레이어가 이동할 때: 살짝 튀어오르며 눌리는 발걸음 */
+.player-hop {
+  animation: stepHop 0.22s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+/* 상자 — 나무 궤짝 */
+.box {
+  z-index: 6;
+}
+.box-face {
+  width: 78%;
+  height: 78%;
+  border-radius: 7px;
+  background: linear-gradient(150deg, var(--crate-hi), var(--crate-lo));
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.3),
+    inset 0 3px 4px rgba(255, 255, 255, 0.18),
+    inset 0 -4px 6px rgba(0, 0, 0, 0.45), 0 3px 6px rgba(0, 0, 0, 0.4);
+  position: relative;
+  transition: transform 0.18s ease, box-shadow 0.25s, background 0.25s;
+}
+/* 궤짝 빗장(X) 무늬 */
+.box-face::before,
+.box-face::after {
+  content: "";
+  position: absolute;
+  inset: 14%;
+  border: 2px solid rgba(0, 0, 0, 0.22);
+  border-radius: 3px;
+}
+.box-face::after {
+  inset: 46% 14%;
+  border: none;
+  border-top: 2px solid rgba(0, 0, 0, 0.18);
+}
+
+/* 목표 위 상자 — 크리스탈 빛을 머금음 */
+.box-on-goal .box-face {
+  background: linear-gradient(150deg, #6ee9db, var(--crystal-deep));
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25),
+    inset 0 3px 6px rgba(255, 255, 255, 0.4),
+    0 0 16px rgba(88, 224, 210, 0.6);
+  transform: scale(1.04);
+}
+
+/* 플레이어 — 헤드램프를 켠 광부 */
+.player {
+  z-index: 7;
+}
+.player-body {
+  width: 66%;
+  height: 66%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7fd0ff, #2b6cb0 70%, #1f4d80);
+  box-shadow: inset 0 -4px 6px rgba(0, 0, 0, 0.4),
+    inset 0 3px 5px rgba(255, 255, 255, 0.5), 0 3px 8px rgba(0, 0, 0, 0.45);
+  position: relative;
+  animation: bob 2.6s ease-in-out infinite;
+}
+/* 헤드램프 빛 */
+.player-lamp {
+  position: absolute;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(245, 220, 150, 1) 0%,
+    rgba(245, 200, 100, 0.7) 40%,
+    rgba(245, 200, 100, 0) 75%
+  );
+  box-shadow: 0 0 14px 4px rgba(245, 200, 120, 0.55);
+  transition: transform 0.14s ease;
+}
+.face-up .player-lamp {
+  transform: translateY(-58%);
+}
+.face-down .player-lamp {
+  transform: translateY(58%);
+}
+.face-left .player-lamp {
+  transform: translateX(-58%);
+}
+.face-right .player-lamp {
+  transform: translateX(58%);
+}
+
+/* 사과 — 바닥에 떨어진 줍기 아이템 */
+.apple {
+  z-index: 5; /* 바닥 위, 상자(6)·플레이어(7) 아래 */
+  pointer-events: none;
+}
+.apple-body {
+  width: 52%;
+  height: 52%;
+  border-radius: 50% 50% 50% 50% / 56% 56% 44% 44%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #ff8a7a 0%,
+    #e23b3b 48%,
+    #a51d2d 100%
+  );
+  box-shadow: inset 0 -3px 5px rgba(0, 0, 0, 0.35),
+    inset 0 3px 5px rgba(255, 255, 255, 0.45), 0 3px 7px rgba(0, 0, 0, 0.45);
+  position: relative;
+  animation: applePop 0.32s cubic-bezier(0.34, 1.5, 0.6, 1) both,
+    appleGlow 2.4s ease-in-out infinite;
+}
+/* 사과 잎 */
+.apple-body::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: 50%;
+  width: 42%;
+  height: 32%;
+  background: linear-gradient(150deg, #6fcf5f, #2f9e44);
+  border-radius: 0 70% 0 70%;
+  transform: rotate(-20deg);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+/* 사과 꼭지 */
+.apple-body::after {
+  content: "";
+  position: absolute;
+  top: -22%;
+  left: 45%;
+  width: 9%;
+  height: 26%;
+  background: #6e4423;
+  border-radius: 2px;
+  transform: rotate(10deg);
+}
+
+/* ======================================================
+   조작부
+   ====================================================== */
+.controls {
+  width: 100%;
+  max-width: 520px;
+  padding: 8px 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.dpad {
+  position: relative;
+  width: 150px;
+  height: 150px;
+  flex: 0 0 150px;
+}
+.dbtn {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+  color: var(--amber);
+  font-size: 17px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.08s, background 0.12s;
+}
+.dbtn:active {
+  transform: scale(0.9);
+  background: rgba(245, 185, 77, 0.18);
+}
+.dbtn.up {
+  top: 0;
+  left: 50px;
+}
+.dbtn.left {
+  top: 50px;
+  left: 0;
+}
+.dbtn.right {
+  top: 50px;
+  right: 0;
+}
+.dbtn.down {
+  bottom: 0;
+  left: 50px;
+}
+
+.action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  max-width: 180px;
+}
+
+/* ======================================================
+   클리어 오버레이
+   ====================================================== */
+.clear-overlay {
+  position: absolute;
+  inset: -12px;
+  display: grid;
+  place-items: center;
+  background: rgba(8, 6, 14, 0.74);
+  backdrop-filter: blur(4px);
+  z-index: 20;
+  animation: fade 0.25s ease both;
+  border-radius: 12px;
+}
+.clear-card {
+  width: min(320px, 84vw);
+  text-align: center;
+  padding: 30px 24px 26px;
+  border-radius: 22px;
+  background: linear-gradient(165deg, var(--bg-2), var(--bg-1));
+  border: 1px solid rgba(88, 224, 210, 0.25);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6),
+    inset 0 0 40px rgba(88, 224, 210, 0.06);
+  animation: pop 0.35s cubic-bezier(0.34, 1.4, 0.6, 1) both;
+}
+.clear-spark {
+  font-size: 36px;
+  color: var(--crystal);
+  text-shadow: 0 0 20px rgba(88, 224, 210, 0.8);
+  animation: spin 3s linear infinite;
+}
+.clear-title {
+  margin: 8px 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+}
+.clear-sub {
+  margin: 0 0 22px;
+  color: var(--text-dim);
+  font-size: 14px;
+}
+.clear-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ======================================================
+   애니메이션 키프레임
+   ====================================================== */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes goalPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+}
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  45% {
+    opacity: 0.55;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6%);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes applePop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes appleGlow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(226, 59, 59, 0.25));
+  }
+  50% {
+    filter: drop-shadow(0 0 7px rgba(226, 59, 59, 0.6));
+  }
+}
+@keyframes applePopNum {
+  from {
+    transform: scale(1.7);
+    color: #fff;
+  }
+  to {
+    transform: scale(1);
+  }
+}
+/* 상자 밀림 충격 — 진행 방향으로 눌렸다 되돌아옴 */
+@keyframes boxPush {
+  0% {
+    transform: scale(1, 1);
+  }
+  40% {
+    transform: scale(0.9, 1.08);
+  }
+  72% {
+    transform: scale(1.05, 0.96);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+/* 플레이어 발걸음 — 살짝 떠올랐다 착지하며 눌림 */
+@keyframes stepHop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  30% {
+    transform: translateY(-16%) scale(0.94, 1.07);
+  }
+  65% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entity,
+  .player-body,
+  .player-hop,
+  .box-hit,
+  .goal-glow,
+  .torch,
+  .clear-spark,
+  .apple-body,
+  .apple-num {
+    animation: none !important;
+    transition: transform 0.05s linear !important;
+  }
+}

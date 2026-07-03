@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>점수판 리디자인 · 시안 3종</title>
+    <style>
+      /* =========================================================
+         동굴 소코반 — 점수판(HUD) 리디자인 시안 3종
+         팔레트/재질을 src/styles.css 에서 그대로 계승
+         ========================================================= */
+      :root {
+        --bg-0: #0a0810;
+        --bg-1: #120e1c;
+        --bg-2: #1b1628;
+        --rock-hi: #2c2540;
+        --rock-lo: #171221;
+        --amber: #f5b94d;
+        --amber-deep: #c8862b;
+        --crystal: #58e0d2;
+        --crystal-deep: #2a9d92;
+        --apple-hi: #ff8a7a;
+        --apple-mid: #e23b3b;
+        --apple-lo: #a51d2d;
+        --text: #ece6f5;
+        --text-dim: #9a90b0;
+        --line: rgba(255, 255, 255, 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        font-family: "Pretendard", -apple-system, BlinkMacSystemFont,
+          "Apple SD Gothic Neo", "Segoe UI", Roboto, system-ui, sans-serif;
+        color: var(--text);
+        background: var(--bg-0);
+        padding: 0 0 96px;
+      }
+
+      /* 동굴 배경 + 비네팅 (게임 셸과 동일한 분위기) */
+      .cave {
+        position: relative;
+        min-height: 100vh;
+        background: radial-gradient(
+          120% 80% at 50% -6%,
+          #241b39 0%,
+          var(--bg-1) 44%,
+          var(--bg-0) 100%
+        );
+      }
+      .cave::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          100% 78% at 50% 34%,
+          transparent 52%,
+          rgba(0, 0, 0, 0.5) 100%
+        );
+        z-index: 0;
+      }
+
+      /* ---------- 페이지 헤더 ---------- */
+      .page-head {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        padding: 44px 20px 8px;
+      }
+      .page-eyebrow {
+        letter-spacing: 0.4em;
+        font-size: 11px;
+        text-transform: uppercase;
+        color: var(--amber);
+        opacity: 0.85;
+        margin: 0 0 10px;
+      }
+      .page-title {
+        margin: 0;
+        font-size: clamp(24px, 6vw, 34px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-shadow: 0 0 26px rgba(245, 185, 77, 0.2);
+      }
+      .page-sub {
+        margin: 12px auto 0;
+        max-width: 460px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text-dim);
+      }
+
+      /* ---------- 시안 카드 ---------- */
+      .concepts {
+        position: relative;
+        z-index: 1;
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 24px 16px 0;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+      }
+      .concept {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .concept-label {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .concept-tag {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        color: var(--crystal);
+        padding: 4px 9px;
+        border: 1px solid rgba(88, 224, 210, 0.32);
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .concept-name {
+        font-size: 17px;
+        font-weight: 800;
+      }
+      .concept-why {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.6;
+        color: var(--text-dim);
+      }
+
+      /* 실제 게임 상단바를 흉내 낸 '설치 맥락' 프레임 */
+      .topbar-mock {
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(0, 0, 0, 0.12));
+        padding: 14px 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        box-shadow: 0 16px 34px rgba(0, 0, 0, 0.4);
+      }
+      .btn-icon {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        font-size: 20px;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+      }
+      .center {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+      .lvl-title {
+        font-size: 15px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
+      /* 등폭 숫자 공통 */
+      .num {
+        font-variant-numeric: tabular-nums;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+
+      /* =========================================================
+         재사용 사과 젬 — styles.css의 .apple-body 구조 계승
+         --s 로 크기 조절
+         ========================================================= */
+      .apple3d {
+        --s: 20px;
+        width: var(--s);
+        height: var(--s);
+        position: relative;
+        flex: 0 0 var(--s);
+        border-radius: 50% 50% 50% 50% / 56% 56% 44% 44%;
+        background: radial-gradient(
+          circle at 34% 30%,
+          var(--apple-hi) 0%,
+          var(--apple-mid) 48%,
+          var(--apple-lo) 100%
+        );
+        box-shadow: inset 0 calc(var(--s) * -0.14) 5px rgba(0, 0, 0, 0.35),
+          inset 0 calc(var(--s) * 0.14) 5px rgba(255, 255, 255, 0.45),
+          0 3px 7px rgba(0, 0, 0, 0.45);
+      }
+      .apple3d::before {
+        content: "";
+        position: absolute;
+        top: -20%;
+        left: 50%;
+        width: 42%;
+        height: 32%;
+        background: linear-gradient(150deg, #6fcf5f, #2f9e44);
+        border-radius: 0 70% 0 70%;
+        transform: rotate(-20deg);
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      }
+      .apple3d::after {
+        content: "";
+        position: absolute;
+        top: -22%;
+        left: 45%;
+        width: 9%;
+        height: 26%;
+        background: #6e4423;
+        border-radius: 2px;
+        transform: rotate(10deg);
+      }
+
+      /* 숫자가 올라갈 때 팝 (styles.css applePopNum 계승) */
+      @keyframes popNum {
+        from { transform: scale(1.7); color: #fff; }
+        to { transform: scale(1); }
+      }
+      .pop { animation: popNum 0.34s cubic-bezier(0.34, 1.5, 0.6, 1); }
+
+      /* 사과 획득 순간 +1 스파크 */
+      .spark {
+        position: absolute;
+        left: 50%;
+        top: -4px;
+        transform: translateX(-50%);
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--apple-hi);
+        pointer-events: none;
+        opacity: 0;
+      }
+      @keyframes floatUp {
+        0% { opacity: 0; transform: translate(-50%, 2px) scale(0.8); }
+        30% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-50%, -22px) scale(1); }
+      }
+      .spark.go { animation: floatUp 0.6s ease-out; }
+
+      /* 눌러보라는 힌트 */
+      .try-hint {
+        text-align: center;
+        font-size: 11.5px;
+        color: rgba(154, 144, 176, 0.65);
+      }
+      .try-hint b { color: var(--amber); font-weight: 700; }
+      [data-collect] { cursor: pointer; }
+
+      /* =========================================================
+         시안 A — 각인된 계기판 (Engraved twin-gauge plate)
+         바위에 새긴 계기판: [이동 | 사과] 크리스탈 헤어라인 분할
+         ========================================================= */
+      .gaugeA {
+        display: inline-grid;
+        grid-auto-flow: column;
+        align-items: stretch;
+        border-radius: 13px;
+        padding: 7px 4px;
+        background: linear-gradient(160deg, var(--rock-hi), var(--rock-lo));
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07),
+          inset 0 -4px 8px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+      }
+      .gaugeA .cellA {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 15px;
+      }
+      .gaugeA .cellA + .cellA {
+        border-left: 1px solid rgba(88, 224, 210, 0.28);
+      }
+      .gaugeA .capA {
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        color: var(--text-dim);
+        text-transform: uppercase;
+      }
+      .gaugeA .glyphA {
+        font-size: 13px;
+        line-height: 1;
+        filter: drop-shadow(0 0 6px rgba(245, 185, 77, 0.4));
+      }
+      .gaugeA .moveA {
+        font-size: 19px;
+        color: var(--amber);
+        text-shadow: 0 0 12px rgba(245, 185, 77, 0.45);
+      }
+      .gaugeA .appleWrapA {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .gaugeA .appleA {
+        font-size: 19px;
+        color: var(--apple-hi);
+        text-shadow: 0 0 12px rgba(226, 59, 59, 0.5);
+      }
+
+      /* =========================================================
+         시안 B — 수집가의 주머니 (Collector's pouch)
+         사과를 주인공으로: 앰버 테두리 캡슐 니치 안 광택 사과 + 큰 카운트
+         ========================================================= */
+      .pouchB-stack {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+      .pouchB-move {
+        font-size: 11.5px;
+        color: var(--text-dim);
+      }
+      .pouchB-move .num {
+        color: var(--text);
+        font-weight: 700;
+      }
+      .pouchB {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        padding: 8px 18px 8px 10px;
+        border-radius: 999px;
+        background: radial-gradient(
+            120% 140% at 22% 20%,
+            rgba(245, 185, 77, 0.16),
+            rgba(0, 0, 0, 0.18) 70%
+          ),
+          linear-gradient(180deg, var(--bg-2), var(--bg-1));
+        border: 1px solid rgba(245, 185, 77, 0.38);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08),
+          0 6px 16px rgba(0, 0, 0, 0.42), 0 0 20px rgba(245, 185, 77, 0.08);
+      }
+      /* 사과가 앉는 빛나는 니치 */
+      .pouchB .nicheB {
+        position: relative;
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 50% 42%,
+          rgba(226, 59, 59, 0.28),
+          rgba(0, 0, 0, 0.3) 72%
+        );
+        box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55),
+          inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+      }
+      .pouchB .appleCountB {
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+      }
+      .pouchB .appleCountB .num {
+        font-size: 26px;
+        color: var(--amber);
+        text-shadow: 0 0 16px rgba(245, 185, 77, 0.4);
+      }
+      .pouchB .unitB {
+        font-size: 12px;
+        color: var(--text-dim);
+        font-weight: 600;
+      }
+
+      /* =========================================================
+         시안 C — 광부의 젬 배지 (Twin glossy gem badges)
+         앰버 이동 배지 + 레드 사과 배지, 각자 색 글로우로 떠 있음
+         ========================================================= */
+      .badgesC {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .badgeC {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 14px 7px 10px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+        border: 1px solid var(--line);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+          0 4px 12px rgba(0, 0, 0, 0.42);
+      }
+      .badgeC .dotC {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+      }
+      .badgeC .valC {
+        font-size: 18px;
+      }
+      /* 이동 배지 — 횃불 앰버 젬 */
+      .badgeC.moveC {
+        border-color: rgba(245, 185, 77, 0.34);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+          0 4px 12px rgba(0, 0, 0, 0.42), 0 0 16px rgba(245, 185, 77, 0.14);
+      }
+      .badgeC.moveC .dotC {
+        background: radial-gradient(circle at 35% 30%, #ffd98a, var(--amber-deep) 78%);
+        box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.35),
+          inset 0 2px 3px rgba(255, 255, 255, 0.5), 0 0 8px rgba(245, 185, 77, 0.5);
+        color: #3a2708;
+      }
+      .badgeC.moveC .valC { color: var(--amber); }
+      /* 사과 배지 — 레드 젬 */
+      .badgeC.appleC {
+        border-color: rgba(226, 59, 59, 0.36);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06),
+          0 4px 12px rgba(0, 0, 0, 0.42), 0 0 16px rgba(226, 59, 59, 0.16);
+      }
+      .badgeC.appleC .valC { color: var(--apple-hi); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .pop, .spark.go { animation: none !important; }
+      }
+
+      /* 좁은 화면에서 시안 C 줄바꿈 방지용 여유 */
+      @media (max-width: 380px) {
+        .badgesC { gap: 6px; }
+        .badgeC { padding: 6px 11px 6px 8px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="cave">
+      <header class="page-head">
+        <p class="page-eyebrow">동굴 소코반 · HUD</p>
+        <h1 class="page-title">점수판 리디자인 · 시안 3종</h1>
+        <p class="page-sub">
+          이동 수와 주운 사과를 알려주는 상단 점수판입니다. 현재의 동굴 톤앤매너
+          — 횃불 앰버, 크리스탈 청록, 광택 사과 — 를 유지했습니다.
+        </p>
+      </header>
+
+      <main class="concepts">
+        <!-- ============ 시안 A ============ -->
+        <section class="concept">
+          <div class="concept-label">
+            <span class="concept-tag">시안 A</span>
+            <span class="concept-name">각인된 계기판</span>
+          </div>
+          <p class="concept-why">
+            바위에 새긴 하나의 계기판. 이동과 사과를 크리스탈 헤어라인으로 가른
+            베벨 플레이트로, 보드에서 시선을 뺏지 않는 절제형입니다.
+          </p>
+          <div class="topbar-mock">
+            <div class="btn-icon">‹</div>
+            <div class="center">
+              <span class="lvl-title">3. 이끼 낀 갱도</span>
+              <div class="gaugeA">
+                <div class="cellA">
+                  <span class="glyphA">⛏</span>
+                  <span class="capA">이동</span>
+                  <span class="num moveA" data-move>12</span>
+                </div>
+                <div class="cellA appleWrapA" data-collect>
+                  <span class="apple3d" style="--s: 16px"></span>
+                  <span class="capA">사과</span>
+                  <span class="num appleA" data-apple>3</span>
+                  <span class="spark" data-spark>+1</span>
+                </div>
+              </div>
+            </div>
+            <div class="btn-icon">↺</div>
+          </div>
+        </section>
+
+        <!-- ============ 시안 B ============ -->
+        <section class="concept">
+          <div class="concept-label">
+            <span class="concept-tag">시안 B</span>
+            <span class="concept-name">수집가의 주머니</span>
+          </div>
+          <p class="concept-why">
+            사과를 주인공으로. 광택 사과가 앰버 테두리 주머니 안에 크게 앉아
+            줍는 재미를 강조합니다. 이동 수는 위에 조용히 둡니다.
+          </p>
+          <div class="topbar-mock">
+            <div class="btn-icon">‹</div>
+            <div class="center">
+              <div class="pouchB-stack">
+                <span class="pouchB-move"
+                  >3. 이끼 낀 갱도 · 이동 <span class="num" data-move>12</span></span
+                >
+                <div class="pouchB" data-collect>
+                  <span class="nicheB"><span class="apple3d" style="--s: 26px"></span></span>
+                  <span class="appleCountB">
+                    <span class="num" data-apple>3</span>
+                    <span class="unitB">개</span>
+                  </span>
+                  <span class="spark" data-spark>+1</span>
+                </div>
+              </div>
+            </div>
+            <div class="btn-icon">↺</div>
+          </div>
+        </section>
+
+        <!-- ============ 시안 C ============ -->
+        <section class="concept">
+          <div class="concept-label">
+            <span class="concept-tag">시안 C</span>
+            <span class="concept-name">광부의 젬 배지</span>
+          </div>
+          <p class="concept-why">
+            이동과 사과를 각각 빛나는 젬 배지로. 앰버와 레드가 자기 색 글로우로
+            떠 있어 아케이드 같은 촉각적 인상을 줍니다.
+          </p>
+          <div class="topbar-mock">
+            <div class="btn-icon">‹</div>
+            <div class="center">
+              <span class="lvl-title">3. 이끼 낀 갱도</span>
+              <div class="badgesC">
+                <div class="badgeC moveC">
+                  <span class="dotC">⛏</span>
+                  <span class="num valC" data-move>12</span>
+                </div>
+                <div class="badgeC appleC" data-collect>
+                  <span class="dotC"><span class="apple3d" style="--s: 18px"></span></span>
+                  <span class="num valC" data-apple>3</span>
+                  <span class="spark" data-spark>+1</span>
+                </div>
+              </div>
+            </div>
+            <div class="btn-icon">↺</div>
+          </div>
+        </section>
+
+        <p class="try-hint">
+          사과 부분을 <b>탭</b> 하면 +1 획득 순간을 볼 수 있어요.
+        </p>
+      </main>
+    </div>
+
+    <script>
+      // 사과를 누르면 카운트 +1, 팝 애니메이션 + 스파크로 획득 순간 시연
+      document.querySelectorAll("[data-collect]").forEach((el) => {
+        const numEl = el.querySelector("[data-apple]");
+        const sparkEl = el.querySelector("[data-spark]");
+        el.addEventListener("click", () => {
+          numEl.textContent = String(Number(numEl.textContent) + 1);
+          numEl.classList.remove("pop");
+          void numEl.offsetWidth; // 리플로우로 애니메이션 재시작
+          numEl.classList.add("pop");
+          if (sparkEl) {
+            sparkEl.classList.remove("go");
+            void sparkEl.offsetWidth;
+            sparkEl.classList.add("go");
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
